@@ -1,5 +1,5 @@
 import { ApiError } from '../utils/ApiError.js';
-import { emailProvider } from '../config/env.js';
+import { emailProvider, deploymentStage } from '../config/env.js';
 
 function escapeHtml(value) {
   return String(value || '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[char]));
@@ -40,9 +40,11 @@ export async function sendTransactionalEmail({ to, subject, html, text = '', con
   if (!recipients.length) throw new ApiError(503, 'Email recipient is not configured.');
   const provider = emailProvider();
 
-  if (provider === 'console') {
-    if (process.env.NODE_ENV === 'production') throw new ApiError(503, 'Console email delivery is disabled in production.');
-    console.log(`\n[email:console] ${consoleLabel}`);
+if (provider === 'console') {
+  if (deploymentStage() === 'production')
+    throw new ApiError(503, 'Console email delivery is disabled in production.');
+
+  console.log(`\n[email:console] ${consoleLabel}`);
     console.log(`To: ${recipients.join(', ')}`);
     console.log(`Subject: ${subject}`);
     if (text) console.log(text);

@@ -32,7 +32,10 @@ export function paymentFlow() {
 }
 
 export function emailProvider() {
-  return String(process.env.EMAIL_PROVIDER || (process.env.NODE_ENV === 'production' ? 'resend' : 'console')).trim().toLowerCase();
+  return String(
+    process.env.EMAIL_PROVIDER ||
+    (deploymentStage() === 'production' ? 'resend' : 'console')
+  ).trim().toLowerCase();
 }
 
 function check(name, ok, message, severity = 'error') {
