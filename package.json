@@ -1,0 +1,28 @@
+{
+  "name": "selco-ecommerce",
+  "private": true,
+  "version": "1.0.0-m12.1",
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev": "concurrently -n client,server -c blue,red \"npm run dev --workspace client\" \"npm run dev --workspace server\"",
+    "build": "npm run build --workspace client",
+    "start": "npm run start --workspace server",
+    "seed:product-engine": "npm run seed:product-engine --workspace server",
+    "test": "npm run test --workspace server",
+    "promote:staff": "npm run promote:staff --workspace server --",
+    "configure:checkout": "npm run configure:checkout --workspace server --",
+    "sync:manufacturing": "npm run sync:manufacturing --workspace server",
+    "sync:invoices": "npm run sync:invoices --workspace server",
+    "sync:applications": "npm run sync:applications --workspace server",
+    "seed:indiamart-catalog": "npm run seed:indiamart-catalog --workspace server",
+    "check:production": "npm run check:production --workspace server",
+    "check:launch": "npm run check:launch --workspace server",
+    "sanitize:production-data": "npm run sanitize:production-data --workspace server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.0"
+  }
+}

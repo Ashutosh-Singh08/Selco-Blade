@@ -1,0 +1,30 @@
+{
+  "name": "selco-server",
+  "private": true,
+  "version": "1.0.0-m12.1",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js",
+    "seed:product-engine": "node src/scripts/seedProductEngine.js",
+    "test": "node --test src/tests/*.test.js",
+    "promote:staff": "node src/scripts/promoteStaff.js",
+    "configure:checkout": "node src/scripts/configureCheckout.js",
+    "sync:manufacturing": "node src/scripts/syncManufacturingJobs.js",
+    "sync:invoices": "node src/scripts/syncInvoices.js",
+    "sync:applications": "node src/scripts/syncApplications.js",
+    "seed:indiamart-catalog": "node src/scripts/seedIndiaMartCatalog.js",
+    "check:production": "node src/scripts/checkProductionReadiness.js",
+    "check:launch": "node src/scripts/checkProductionReadiness.js --launch",
+    "sanitize:production-data": "node src/scripts/sanitizeProductionData.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.6.1",
+    "express": "^5.1.0",
+    "helmet": "^8.1.0",
+    "mongoose": "^8.18.0",
+    "cloudinary": "^2.7.0",
+    "multer": "^2.0.2"
+  }
+}

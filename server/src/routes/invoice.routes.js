@@ -1,0 +1,10 @@
+import { Router } from 'express';
+import { myInvoice, myInvoiceForOrder, myInvoicePdf, myInvoices } from '../controllers/invoice.controller.js';
+import { requireAuth, requireRoles } from '../middleware/auth.js';
+const router = Router();
+router.use(requireAuth, requireRoles('CUSTOMER'));
+router.get('/my', myInvoices);
+router.get('/my/order/:orderIdentifier', myInvoiceForOrder);
+router.get('/my/:identifier/pdf', myInvoicePdf);
+router.get('/my/:identifier', myInvoice);
+export default router;
