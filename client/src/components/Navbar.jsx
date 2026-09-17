@@ -100,6 +100,10 @@ export default function Navbar() {
             <span>Menu</span>
             <button className="icon-btn" onClick={() => setOpen(false)}><CloseIcon /></button>
           </div>
+          {!staff && <div className="drawer-quick-actions">
+            <Link onClick={() => setOpen(false)} to="/products"><span>Browse</span><strong>Products</strong></Link>
+            <Link onClick={() => setOpen(false)} to="/quote"><span>Need a size?</span><strong>Get Quote</strong></Link>
+          </div>}
           <nav>
             {nav.map(([label, path]) => <NavLink onClick={() => setOpen(false)} key={path} to={path}>{label}</NavLink>)}
             {staff && <NavLink onClick={() => setOpen(false)} to="/admin">Admin Console</NavLink>}
