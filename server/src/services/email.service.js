@@ -13,6 +13,7 @@ function normalizeRecipients(value) {
 async function sendWithResend({ to, subject, html, text = '' }) {
   const apiKey = String(process.env.RESEND_API_KEY || '').trim();
   const from = String(process.env.EMAIL_FROM || '').trim();
+  const replyTo = String(process.env.EMAIL_REPLY_TO || '').trim();
   if (!apiKey || !from) throw new ApiError(503, 'Email delivery is not configured.');
 
   let response;
@@ -20,7 +21,14 @@ async function sendWithResend({ to, subject, html, text = '' }) {
     response = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from, to: normalizeRecipients(to), subject, html, ...(text ? { text } : {}) })
+      body: JSON.stringify({
+        from,
+        to: normalizeRecipients(to),
+        subject,
+        html,
+        ...(text ? { text } : {}),
+        ...(replyTo ? { reply_to: replyTo } : {})
+      })
     });
   } catch {
     throw new ApiError(502, 'Email could not be sent. Please try again.', { provider: 'RESEND', networkError: true });
@@ -40,11 +48,12 @@ export async function sendTransactionalEmail({ to, subject, html, text = '', con
   if (!recipients.length) throw new ApiError(503, 'Email recipient is not configured.');
   const provider = emailProvider();
 
-if (provider === 'console') {
-  if (deploymentStage() === 'production')
-    throw new ApiError(503, 'Console email delivery is disabled in production.');
+  if (provider === 'console') {
+    if (process.env.NODE_ENV === 'production' || deploymentStage() === 'production') {
+      throw new ApiError(503, 'Console email delivery is disabled in production.');
+    }
 
-  console.log(`\n[email:console] ${consoleLabel}`);
+    console.log(`\n[email:console] ${consoleLabel}`);
     console.log(`To: ${recipients.join(', ')}`);
     console.log(`Subject: ${subject}`);
     if (text) console.log(text);

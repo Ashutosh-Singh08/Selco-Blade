@@ -4,6 +4,7 @@ import { CartIcon, CloseIcon, MenuIcon, Search, User } from './Icons';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { isStaffUser, roleLabel } from '../lib/roles';
+import { getCompanyProfile } from '../lib/api';
 
 const customerNav = [
   ['Products', '/products'],
@@ -24,6 +25,7 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
+  const [company, setCompany] = useState(null);
   const navigate = useNavigate();
   const { itemCount } = useCart();
   const { user } = useAuth();
@@ -31,9 +33,17 @@ export default function Navbar() {
   const nav = staff ? staffNav : customerNav;
 
   useEffect(() => {
-    const close = () => setOpen(false);
-    window.addEventListener('resize', close);
-    return () => window.removeEventListener('resize', close);
+    let live = true;
+    getCompanyProfile().then((res) => { if (live) setCompany(res.data); }).catch(() => {});
+    return () => { live = false; };
+  }, []);
+
+  useEffect(() => {
+    const closeOnDesktop = () => {
+      if (window.innerWidth > 960) setOpen(false);
+    };
+    window.addEventListener('resize', closeOnDesktop);
+    return () => window.removeEventListener('resize', closeOnDesktop);
   }, []);
 
   const submitSearch = (event) => {
@@ -49,8 +59,12 @@ export default function Navbar() {
         <div className="shell utility-inner">
           <div className="utility-copy">Industrial cutting solutions • Standard & custom configurations</div>
           <div className="utility-links">
-            <a href="tel:+910000000000">Call</a>
-            <a href="mailto:sales@selcoblades.com">Email</a>
+            {company?.phoneNumbers?.[0]
+              ? <a href={`tel:+91${company.phoneNumbers[0].replace(/\D/g, '')}`}>Call</a>
+              : <Link to="/contact">Call</Link>}
+            {company?.email
+              ? <a href={`mailto:${company.email}`}>Email</a>
+              : <Link to="/contact">Email</Link>}
             {!staff && <Link to="/quote">Request a Quote</Link>}
             {!staff && <Link to={user ? "/account?tab=orders" : "/login"}>Track Order</Link>}
             {staff && <Link to="/admin">{roleLabel(user.role)} Desk</Link>}

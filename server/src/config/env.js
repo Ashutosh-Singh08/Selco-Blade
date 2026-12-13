@@ -32,9 +32,10 @@ export function paymentFlow() {
 }
 
 export function emailProvider() {
+  const isProdRuntime = process.env.NODE_ENV === 'production' || deploymentStage() === 'production';
   return String(
     process.env.EMAIL_PROVIDER ||
-    (deploymentStage() === 'production' ? 'resend' : 'console')
+    (isProdRuntime ? 'resend' : 'console')
   ).trim().toLowerCase();
 }
 
@@ -71,7 +72,7 @@ export function environmentChecks({ requireLivePayments = deploymentStage() === 
     check('Client origin', origins.length > 0 && origins.every(httpsOrigin), 'CLIENT_ORIGIN must contain the deployed HTTPS frontend origin(s).'),
     check('JWT secret', jwt.length >= 32 && !isPlaceholder(jwt), 'JWT_SECRET must be a non-placeholder secret of at least 32 characters.'),
     check('OTP secret', otp.length >= 32 && !isPlaceholder(otp), 'OTP_SECRET must be a separate non-placeholder secret of at least 32 characters.'),
-    check('Email provider', provider === 'resend' || (provider === 'console' && deploymentStage() !== 'production'), 'Use EMAIL_PROVIDER=resend in production.'),
+    check('Email provider', provider === 'resend' || (provider === 'console' && process.env.NODE_ENV !== 'production' && deploymentStage() !== 'production'), 'Use EMAIL_PROVIDER=resend in production.'),
     check('Resend API key', provider !== 'resend' || nonPlaceholder(process.env.RESEND_API_KEY), 'Set RESEND_API_KEY for real email delivery.'),
     check('Email sender', provider !== 'resend' || (nonPlaceholder(process.env.EMAIL_FROM) && String(process.env.EMAIL_FROM).includes('@')), 'Set EMAIL_FROM to a verified sender on your email domain.'),
     check('Cloudinary', [process.env.CLOUDINARY_CLOUD_NAME, process.env.CLOUDINARY_API_KEY, process.env.CLOUDINARY_API_SECRET].every(nonPlaceholder), 'Configure Cloudinary for production media storage.'),
