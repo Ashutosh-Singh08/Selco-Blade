@@ -1,0 +1,26 @@
+# Selco storefront – M13 to M16
+
+## Release order
+
+1. Use Node 22.12+ and `npm ci` from the repository root. Run `npm test` and `npm run build`. Local `npm run dev` is still the Vite SPA and Express server. For generated page tests, use `npm run preview --workspace client` after building. Point `SEO_API_URL` at the same API as the preview's `/api` proxy (local default proxy: `http://localhost:5000`). `SELCO_OFFLINE=1` skips build-time catalogue reads, not runtime API calls.
+2. Deploy the `server` changes to Render before releasing the storefront. They add optional catalogue search fields, public-count filtering and gallery/testimonial storage. No migration or reseed is required. Keep the existing secrets, media, email and manual confirmation settings. No script in this release modifies production data.
+3. Use `client` as Vercel project root with the Vite preset, `npm run build` and `dist` output. Keep the Node function `api/storefront.js` enabled. The build generates `.render/entry.js` and `.render/shell.html` for it; these are intentionally not in Git. Do not deploy only the static `dist` directory. Keep `www.selcoblade.com` primary, permanently redirect the apex, and change the GitHub project homepage to the custom domain. Keep deployment previews out of the index.
+4. Review the deployment on a branch before promoting it. Roll back to the previous frontend deployment first if routing or catalogue requests fail. Existing records remain compatible with the previous backend.
+
+## Configuration
+
+- `VITE_API_BASE_URL` defaults to `/api`. Vercel forwards API and upload requests to Render. `SEO_API_URL` is the absolute public API base for build and server rendering (default `https://selco-blade-1.onrender.com/api`). Keep the two pointed at the same environment. Never put private values in `VITE_*` variables.
+- `VITE_WHATSAPP_NUMBER` (optional): confirmed sales WhatsApp number with country code. Otherwise quick enquiries offer telephone, email when configured, and copy. No guest quotation is written to the database. Formal quotes still require a customer account.
+- `VITE_GA_MEASUREMENT_ID` (optional): GA4 ID starting `G-`. Visits and sales actions are measured only after opt-in. Disable automatic enhanced measurement of history changes, forms and outbound links in GA4 before enabling: the app sends its own public page views without query strings. Confirm consent and privacy notices with the business. Check `page_view`, `quote_start`, `generate_lead`, `call_sales`, `email_sales`, `whatsapp_enquiry` and `catalogue_print` in DebugView. Leave the ID unset if not approved.
+
+## M13: search visibility
+
+- The build prerenders marketing pages, contact information and technical guides. The same React pages render on demand for product, category and application URLs. The function caches public HTML and the XML sitemap for five minutes with stale revalidation. It does not forward cookies. API failures are not permanent 404s. Redeploy after major homepage/company changes to refresh the static HTML. The client also refreshes data.
+- Inspect page source with JavaScript disabled: `/`, `/products`, `/categories/bandknife-blades`, `/applications/foam-cushioning`, `/products/tissue-paper-cutting-band-knives-5-meter`. Confirm a unique title, description, self-canonical, content and links. Check `?page=2` with enough products; search and sort combinations are not index targets. Unknown products must return 404, not the homepage. Confirm private routes resolve to the noindex app shell and still require normal account/role checks.
+- Verify `/robots.txt` returns plain text and `/sitemap.xml` returns XML containing only canonical public pages, including newly published active products. Inspect product and breadcrumb markup in Google's Rich Results Test. In Search Console verify the **selcoblade.com** domain property, submit `https://www.selcoblade.com/sitemap.xml`, and inspect the homepage and sample products. These account actions cannot be completed by a Git push.
+
+## M14–M16: storefront and business content
+
+- Admin → Catalogue: review descriptions, photos, dimensions, pricing and applications. Search appearance overrides and indexing opt-out are optional. Avoid changing a published URL without a permanent redirect. Archive the imported test product with placeholder text and remove unused test categories in Admin after review. They are not deleted by this code. Re-upload missing application media to Cloudinary.
+- Admin → Homepage: review the new steel artwork, change headline/CTAs if needed, add up to six captioned workshop photos and a permissioned customer quote. No fabricated reviews or factory images are provided. Confirm rights to the existing demo video or disable it. Check the business's contact email, location and GST details and link the website from the verified Google Business Profile.
+- Test at phone and desktop widths. Check the finder shortlist and comparison, article links, technical sheet download, print/PDF catalogue, quick enquiry and quote prefill. Test login, cart, manual checkout, production and staff flows against staging using `M12_1_MANUAL_ORDER_FLOW_VERIFICATION.md`. No live order or payment is needed for storefront verification.

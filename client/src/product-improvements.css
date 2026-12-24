@@ -1,0 +1,153 @@
+/* Catalogue cards */
+.selco-card.product-card, .selco-card .product-card-body { display:flex; flex-direction:column; overflow-wrap:anywhere }
+.selco-card .product-visual-wrap { display:block; flex:none }
+.selco-card .product-photo { object-fit:contain; padding:8px 12px 20px; background:#f6f8f9 }
+.selco-card .mode-badge { top:10px; right:10px; font-size:11px; letter-spacing:.025em }
+.selco-card .product-card-body { flex:1; padding:20px }
+.selco-card.product-card h3 { font-size:23px; line-height:1.18; font-weight:700; color:var(--navy) }
+.selco-card.product-card p { margin:0 0 16px; min-height:0; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden }
+.selco-card .product-meta { margin: auto 0 12px; flex-wrap:wrap; font-size:13px }
+.selco-card .product-card-actions { flex-wrap:wrap; gap:2px 10px }
+.selco-card .product-card-actions a { display:inline-flex; min-height:36px; align-items:center; font-size:12px; letter-spacing:.035em; color:var(--navy) }
+.selco-card .product-card-actions .text-link { color:#0766aa }
+.selco-card a:hover, .selco-detail a:hover, .selco-contact a:hover, .selco-quote a:hover, .datasheet-actions button:hover { text-decoration:underline; text-underline-offset:3px }
+
+/* Product, fit guidance and order panel */
+.selco-detail.section { padding:26px 0 56px; overflow-wrap:anywhere }
+.selco-detail .breadcrumbs { margin-bottom:18px; color:#506375; flex-wrap:wrap; font-size:12px }
+.selco-detail .product-detail-grid { grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:auto 1fr; align-items:start }
+.selco-detail .product-detail-visual { min-height:0; height:clamp(340px,37vw,470px); background:#f4f6f8; grid-template: minmax(0,1fr) / minmax(0,1fr) }
+.selco-detail .detail-product-photo { object-fit:contain; padding:16px; min-height:0 }
+.selco-detail .product-detail-visual svg { max-height:95% }
+.selco-detail .product-gallery-thumbs { display:flex; overflow-x:auto; padding:10px 16px; margin:0 }
+.selco-detail .product-gallery-thumbs button { width:68px; height:68px; flex:none }
+.selco-detail .product-gallery-thumbs img { object-fit:contain }
+.datasheet-actions, .product-quote-links, .contact-next, .formal-quote-heading, .enquiry-heading { display:flex; justify-content:space-between; align-items:center; gap:4px 12px; flex-wrap:wrap }
+.datasheet-actions { border-bottom:1px solid var(--line); padding:4px 22px }
+.datasheet-actions a, .datasheet-actions button, .product-quote-links a { display:inline-flex; align-items:center; gap:5px; min-height:42px; font-size:13px; font-weight:700; color:#095b96; border:0; padding:0; background:none }
+.product-quote-links svg { width:16px; flex:none }
+.selection-guide { padding:24px 28px }
+.selection-guide h2, .enquiry-heading h2, .formal-quote-heading h2 { margin:0; color:var(--navy); letter-spacing:-.025em; line-height:1.2; font-size:22px; font-weight:750 }
+.selection-guide p, .selco-detail p.detail-copy { line-height:1.55; color:#526474; font-size:15px }
+.selection-guide p { margin:10px 0 }
+.selection-guide .product-application-chips { margin:16px 0 0 }
+.selection-guide .product-application-chips a { font-size:12px; padding:9px 11px }
+.selco-detail .product-config-panel { grid-column:2; grid-row:1 / 3; align-self:stretch; border-left:1px solid var(--line); padding:clamp(20px,2.5vw,34px) }
+.selco-detail .product-config-panel h1 { font-size:clamp(30px,3vw,42px); letter-spacing:-.038em; line-height:1.08; font-weight:750; color:var(--navy) }
+.selco-detail .selling-mode { justify-content:space-between; flex-wrap:wrap; margin:14px 0; font-size:12px; color:#095b96; font-weight:700 }
+.selco-detail .selling-mode span { letter-spacing:.04em; font-size:11px }
+.selco-detail .detail-spec-summary { margin:0; grid-template-columns:repeat(2,minmax(0,1fr)) }
+.selco-detail .detail-spec-summary>div { padding:9px 12px }
+.selco-detail .detail-spec-summary>div:last-child:nth-child(odd) { grid-column:1/-1 }
+.selco-detail .detail-spec-summary span, .selco-detail .price-block span { font-size:10px; color:#536677 }
+.selco-detail .detail-spec-summary strong { font-size:14px; margin-top:1px }
+.selco-detail .price-block { padding:14px 0; margin:0; border:none; gap:10px }
+.selco-detail .price-block strong { line-height:1.2; font-size:24px }
+.selco-detail .moq-chip { white-space:nowrap }
+.selco-detail .purchase-row { grid-template-columns:minmax(134px, .65fr) minmax(0,1fr) }
+.selco-detail .quantity-control { grid-template-columns:42px minmax(0,1fr) 42px }
+.selco-detail .quantity-control button:disabled { cursor:default; color:#98a4ae }
+.selco-detail .quantity-control input { width:100%; min-width:0; padding:0; text-align:center; border:0; border-inline:1px solid var(--line); font-size:16px; font-weight:700 }
+.selco-detail .purchase-row .btn, .selco-detail .add-cart-btn { font-size:12px; letter-spacing:.05em; padding-inline:8px; gap:6px }
+.selco-detail .add-cart-btn:hover { background:#b91118 }
+.selco-detail .product-info-grid { scroll-margin-top:120px; padding:42px 0 0; gap:40px; grid-template-columns:1fr 1.2fr }
+.selco-detail .product-info-grid h2 { font-size:32px; color:var(--navy) }
+.selco-detail .product-info-grid .text-link { margin-top:12px; font-size:12px }
+:is(.selco-detail, .selco-quote) .spec-table>div { gap:18px; padding:12px 0; font-size:14px }
+:is(.selco-detail, .selco-quote) .spec-table span { color:#536677 }
+:is(.selco-detail, .selco-quote) .spec-table strong { text-align:right }
+
+/* Shared quick enquiry */
+.selco-enquiry { padding:22px; background:#f3f6f9; border-top:3px solid var(--navy); overflow-wrap:anywhere; color:var(--navy) }
+.product-order .selco-enquiry { margin-top:12px; padding:16px }
+.enquiry-heading span, .selco-enquiry p, .selco-enquiry [role=status] { font-size:13px; color:#526474; line-height:1.45 }
+.selco-enquiry p, .selco-enquiry [role=status] { margin:7px 0 0 }
+.enquiry-fields { display:flex; align-items:flex-start; gap:12px; margin:12px 0 }
+.selco-enquiry label { display:block; font-size:13px; font-weight:700; min-width:0; flex:1 }
+.selco-enquiry label span { font-weight:400 }
+.enquiry-fields label + label { flex:0 0 100px }
+.selco-enquiry textarea, .selco-enquiry input { display:block; margin-top:5px; width:100%; color:var(--ink); background:white; font-size:15px; line-height:1.4; font-weight:400; border:1px solid #c6d1db; padding:10px; resize:vertical; border-radius:0 }
+.selco-enquiry :is(input,textarea):focus { outline:2px solid var(--blue); outline-offset:1px }
+.enquiry-actions { display:flex; flex-wrap:wrap; gap:8px }
+.enquiry-actions a, .enquiry-actions button { display:inline-flex; gap:6px; align-items:center; justify-content:center; min-height:44px; font-size:13px; font-weight:700; background:white; border:1px solid #bccbd7; color:var(--navy); padding:8px 14px }
+.enquiry-actions svg { width:16px }
+.enquiry-actions :first-child { background:var(--navy); border-color:var(--navy); color:white }
+.enquiry-actions button:hover { border-color:var(--blue) }
+
+/* Contact and quotation */
+.page-hero.selco-lead-hero { padding:clamp(30px,4vw,54px) 0 }
+.page-hero.selco-lead-hero h1 { font-size:clamp(34px,4.5vw,58px); line-height:1.06; margin:10px 0 14px; font-weight:750 }
+.page-hero.selco-lead-hero p { font-size:16px; line-height:1.55 }
+.selco-contact.section, .selco-quote.section { padding:40px 0 70px; overflow-wrap:anywhere }
+.selco-contact .contact-grid, .selco-quote .quote-layout { gap:clamp(24px,4vw,50px) }
+.selco-contact .contact-block { padding:22px; gap:12px }
+.selco-contact .contact-block a { display:block; font-size:17px; padding:7px 0; color:#075b98 }
+.selco-contact .contact-block small { font-size:14px; color:#526474; line-height:1.5 }
+.contact-next { margin-top:16px }
+.contact-next .text-link { min-height:44px; font-size:12px; color:var(--navy) }
+.contact-next .text-link:first-child { color:#b91118 }
+.selco-quote .quote-aside>span { font-size:11px; color:#4c6373; text-transform:uppercase }
+.selco-quote .quote-aside li, .selco-quote .quote-aside p { font-size:14px; color:#485f70 }
+.quote-options, .selco-quote .field-grid label, .selco-quote .field-grid input, .selco-quote .field-grid select { min-width:0 }
+.quote-options .selco-enquiry { margin-bottom:24px }
+.formal-quote-heading { padding:18px 28px; background:var(--navy) }
+.formal-quote-heading h2 { color:white }
+.formal-quote-heading a { font-size:14px; font-weight:700; color:white }
+.selco-quote .form-section { padding:26px 28px }
+.selco-quote .form-section-title { margin-bottom:16px; grid-template-columns:36px 1fr }
+.selco-quote .form-section-title h2 { font-size:22px; line-height:1.2; color:var(--navy); font-weight:700 }
+.selco-quote .form-section-title p, .selco-quote .dynamic-form-placeholder, .selco-quote .live-data-note { font-size:14px; line-height:1.45; color:#536677 }
+.selco-quote .live-data-note a { color:#075b98; text-decoration:underline }
+.selco-quote .quote-type-toggle span { opacity:1; font-size:13px }
+.selco-quote .quote-submit .btn { flex:none; font-size:12px }
+.selco-quote .field-grid label { text-transform:none; letter-spacing:0 }
+.selco-quote .field-grid :is(input,textarea,select) { font-weight:400 }
+
+@media (max-width: 900px) {
+  .selco-detail .product-detail-grid { grid-template-columns:minmax(0,1fr); grid-template-rows:auto }
+  .selco-detail .product-config-panel { grid-column:auto; grid-row:auto; border-left:0 }
+  .selco-detail .product-detail-visual { height:clamp(210px,56vw,370px) }
+  .selection-guide { padding:0 20px 20px }
+  .selco-quote .quote-aside { display:none }
+  .selco-quote .quote-layout, .selco-contact .contact-grid { grid-template-columns:minmax(0,1fr) }
+  .selco-contact .contact-options { grid-row:1 }
+}
+@media (max-width: 650px) {
+  .selco-detail.section, .selco-contact.section, .selco-quote.section { padding:18px 0 36px }
+  .selco-detail .breadcrumbs { margin-bottom:12px; gap:5px }
+  .selco-detail .product-info-grid { grid-template-columns:minmax(0,1fr); gap:18px; padding-top:26px }
+  .datasheet-actions { padding:0 12px; gap:0 8px }
+  .datasheet-actions a, .datasheet-actions button, .product-quote-links a { font-size:12px }
+  .selco-detail .product-config-panel, .selco-enquiry, .formal-quote-heading, .selco-quote .form-section, .selco-quote .quote-product-context { padding:18px 14px }
+  .selection-guide { padding:0 14px 18px }
+  .selco-detail .product-config-panel h1 { font-size:28px }
+  .selco-detail .detail-spec-summary>div { padding:8px }
+  .selco-detail .purchase-row { grid-template-columns:128px minmax(0,1fr) }
+  .selco-detail .purchase-row svg { display:none }
+  .selco-detail .price-block strong { font-size:20px }
+  .selco-enquiry :is(input,textarea), .selco-quote .field-grid :is(input,textarea,select) { font-size:16px }
+  .enquiry-fields { display:grid; grid-template-columns:minmax(0,1fr) }
+  .enquiry-actions>* { flex:auto }
+  .selco-quote .form-section-title { gap:10px }
+  .selco-quote .quote-submit { gap:12px }
+}
+@media (max-width: 370px) {
+  .selco-detail .purchase-row { grid-template-columns:1fr }
+  .selco-detail .product-quote-links { display:grid }
+  .selco-detail .product-quote-links a { min-height:36px }
+}
+
+@media print {
+  #root:has(.selco-detail)>:not(main), .selco-detail :is(.breadcrumbs,.product-gallery-thumbs,.datasheet-actions,.product-order,.staff-storefront-notice,.detail-spec-summary,.selling-mode a,.text-link) { display:none !important }
+  .selco-detail.section { padding:0 }
+  .selco-detail .shell { width:100% }
+  .selco-detail .shell::before { content:'SELCO BLADE INDUSTRIES  /  PRODUCT DATASHEET'; display:block; padding:10pt 0; border-block:2pt solid var(--navy); font-weight:bold; letter-spacing:.1em }
+  .selco-detail .product-detail-grid, .selco-detail .product-info-grid { display:block; border:0; padding:0 }
+  .selco-detail .product-detail-media { float:right; width:35% }
+  .selco-detail .product-detail-visual { height:150pt }
+  .selco-detail .product-config-panel { padding:16pt 0; border:none }
+  .selco-detail .selection-guide { padding:0 0 16pt; clear:both }
+  .selco-detail .product-config-panel h1 { font-size:22pt }
+  .selco-detail .product-info-grid h2 { font-size:16pt }
+  .selco-detail .spec-table>div { padding:6pt 0; break-inside:avoid }
+}

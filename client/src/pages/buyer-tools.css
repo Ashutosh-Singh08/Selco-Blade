@@ -1,0 +1,173 @@
+/* Blade finder and buyer guides */
+.buyer-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(105deg, #072846, var(--navy) 54%, #104777);
+  padding: clamp(38px, 5vw, 68px) 0;
+  color: white;
+}
+.buyer-hero::before, .buyer-hero::after { content: ''; position: absolute; z-index: -1; }
+.buyer-hero::before {
+  inset: 0;
+  background-image: linear-gradient(#ffffff10 1px, transparent 1px), linear-gradient(90deg, #ffffff10 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: linear-gradient(90deg, transparent 30%, black);
+}
+.buyer-hero::after {
+  width: 390px;
+  height: 390px;
+  right: max(-80px, calc((100% - 1330px) / 2));
+  top: 50%;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, transparent 0 18%, #ffffff40 18.2% 18.5%, #ffffff08 18.7% 64%, #ffffff38 64.2% 64.5%, #ffffff0c 64.7% 70%, transparent 70.2%);
+  border: 1px solid #ffffff40;
+}
+.buyer-hero .eyebrow { display: flex; gap: 12px; align-items: center; width: fit-content; }
+.buyer-hero .eyebrow::before { content: ''; width: 30px; height: 3px; background: var(--red); }
+.buyer-hero a.eyebrow:hover { color: white; }
+.buyer-hero h1 { margin: 12px 0 16px; font-size: clamp(40px, 5vw, 68px); line-height: 1.04; font-weight: 800; letter-spacing: -.045em; }
+.buyer-hero p { max-width: 690px; font-size: clamp(16px, 1.6vw, 18px); color: #d0dfec; line-height: 1.65; }
+.buyer-link { display: inline-flex; align-items: center; gap: 8px; color: #0966a5; font-size: 14px; font-weight: 700; }
+.buyer-link svg { width: 17px; flex: none; }
+.buyer-link:hover, .finder-result h3 a:hover, .finder-dialog a:not(.btn):hover { color: var(--red); }
+.buyer-callout, .guide-library, .guide-layout, .guide-more, .finder-layout, .finder-dialog { color: var(--navy); overflow-wrap: anywhere; }
+.buyer-callout h2, .guide-library h2, .guide-layout h2, .guide-more h2, .finder-layout h2, .finder-dialog h2 {
+  font-size: clamp(23px, 2.4vw, 32px);
+  font-weight: 750;
+  line-height: 1.16;
+  letter-spacing: -.032em;
+}
+
+/* Guide index and reading layout */
+.guide-library { padding: 54px 0 36px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.guide-card, .guide-aside { border: 1px solid var(--line); background: white; }
+.guide-card { display: flex; flex-direction: column; transition: box-shadow .2s, border-color .2s; }
+.guide-card:hover { border-color: #b3c6d6; box-shadow: 0 14px 35px #071f3812; }
+.guide-card:hover .buyer-link { color: var(--red); }
+.guide-drawing {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 142px;
+  background-color: #f2f6f9;
+  background-image: linear-gradient(#082c5409 1px, transparent 1px), linear-gradient(90deg, #082c5409 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+.guide-drawing span { position: absolute; top: 12px; left: 14px; color: #516983; font: 12px Consolas, monospace; letter-spacing: .06em; }
+.guide-drawing svg { width: 162px; margin-top: 8px; }
+.guide-card-body { display: flex; flex-direction: column; align-items: flex-start; padding: 26px; flex: 1; }
+.guide-card-body .eyebrow { color: #0966a5; font-size: 11px; }
+.guide-card-body h2 { margin: 9px 0 12px; font-size: 25px; }
+.guide-card-body p { margin: 0 0 24px; font-size: 16px; line-height: 1.65; color: #506072; }
+.guide-card-body .buyer-link { margin-top: auto; }
+.buyer-callout { margin-bottom: 76px; border-left: 4px solid var(--red); padding: 30px; background: var(--mist); display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.buyer-callout .btn { flex: none; }
+.guide-hero h1 { font-size: clamp(34px, 4.3vw, 56px); max-width: 880px; }
+.guide-layout { display: grid; grid-template-columns: minmax(0, 730px) minmax(280px, 330px); gap: clamp(36px, 7vw, 96px); align-items: start; padding: 60px 0; }
+.guide-copy { font-size: 18px; line-height: 1.78; color: #35495d; }
+.guide-copy h2 { color: var(--navy); margin-bottom: 14px; }
+.guide-copy section + section { margin-top: 38px; }
+.guide-copy ul { list-style: square; margin: 14px 0 0 22px; }
+.guide-copy li { padding-left: 6px; margin-top: 10px; }
+.guide-copy li::marker { color: var(--red); }
+.guide-example { padding: 22px 26px; border-left: 4px solid var(--red); background: var(--mist); margin-top: 34px; }
+.guide-example strong { color: var(--navy); font-size: 20px; }
+.guide-aside { position: sticky; top: 110px; }
+.guide-actions { display: grid; padding: 24px; gap: 12px; }
+.guide-actions h2 { font-size: 23px; }
+.guide-actions .btn, .finder-quote .btn { font-size: 12px; padding: 10px; letter-spacing: .04em; }
+.guide-actions .buyer-link, .guide-more .buyer-link { display: flex; justify-content: space-between; border-bottom: 1px solid var(--line); padding: 10px 0 14px; font-size: 16px; }
+.guide-more { margin-bottom: 76px; border-top: 2px solid var(--navy); padding-top: 28px; }
+.guide-more h2 { margin-bottom: 16px; }
+
+/* Finder filters and results */
+.finder-layout { display: grid; grid-template-columns: 306px minmax(0, 1fr); gap: 38px; padding: 44px 0 80px; }
+.finder-layout h2, .finder-dialog h2 { font-size: 25px; }
+.finder-heading { display: flex; align-items: center; gap: 12px; justify-content: space-between; }
+.finder-panel { border: 1px solid var(--line); padding: 22px; background: var(--mist); }
+.finder-panel label, .finder-panel legend { display: block; margin: 18px 0 8px; font-size: 14px; font-weight: 700; }
+.finder-panel fieldset { margin-top: 18px; min-width: 0; }
+.finder-panel fieldset button { width: 100%; padding: 10px 12px; background: white; border: 1px solid #d4dee5; text-align: left; font-size: 15px; font-weight: 600; }
+.finder-panel fieldset button + button { margin-top: 6px; }
+.finder-panel fieldset button:hover { border-color: var(--navy); }
+.finder-panel fieldset button[aria-pressed=true], .finder-pick button[aria-pressed=true] { background: var(--navy); color: white; border-color: var(--navy); box-shadow: inset 3px 0 var(--red); }
+.finder-panel input { background: white; width: 100%; min-width: 0; border: 1px solid #bccbd7; padding: 0 12px; height: 46px; font-size: 16px; color: var(--ink); }
+.finder-panel input::placeholder { color: #617484; }
+.finder-search { position: relative; }
+.finder-search svg { position: absolute; left: 12px; top: 13px; color: var(--steel); }
+.finder-search input { padding-left: 40px; }
+.finder-panel .api-state { margin-top: 16px; padding: 12px; }
+.finder-quote { margin-top: 18px; background: white; border-top: 3px solid var(--navy); }
+.finder-quote h2 { font-size: 22px; margin-bottom: 10px; }
+.finder-quote .btn { width: 100%; margin: 12px 0; }
+.finder-toolbar { position: sticky; top: 86px; background: white; border-bottom: 2px solid var(--navy); padding: 10px 0 14px; z-index: 2; scroll-margin-top: 90px; }
+.finder-compare, .finder-pick button { padding: 9px 15px; border: 1px solid var(--navy); font-weight: 700; font-size: 14px; min-height: 42px; }
+.finder-compare { background: var(--navy); color: white; }
+.finder-compare:hover:not(:disabled), .finder-pick button:hover:not(:disabled) { background: #0b4b80; color: white; }
+.finder-layout button:disabled { background: #f1f4f6; border-color: #d6dfe6; color: #607283; cursor: not-allowed; }
+.finder-layout p, .finder-dialog p { color: #536576; font-size: 15px; line-height: 1.55; }
+.finder-layout .finder-hint { margin: 14px 0 18px; }
+.finder-loading { height: 180px; }
+.finder-result, .finder-empty { padding: 20px; border: 1px solid var(--line); margin-top: 12px; }
+.finder-result { display: grid; align-items: center; grid-template-columns: 116px minmax(0, 1fr) auto; gap: 22px; }
+.finder-result.is-saved { border-color: #96b7d2; background: #f7fbff; }
+.finder-photo { background: #f2f5f7; aspect-ratio: 1; display: grid; place-items: center; overflow: hidden; }
+.finder-photo img { width: 100%; height: 100%; object-fit: contain; }
+.finder-photo svg { width: 40%; height: 40%; }
+.finder-meta { text-transform: uppercase; color: #576b7c; font-size: 11px; font-weight: 700; letter-spacing: .11em; }
+.finder-result h3, .finder-empty h3 { font-size: 21px; font-weight: 750; letter-spacing: -.025em; line-height: 1.25; margin: 4px 0 10px; }
+.finder-result dl { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; }
+.finder-result dt { font-size: 12px; color: #536576; }
+.finder-result dd { font-weight: 600; }
+.finder-result .buyer-link, .finder-empty .buyer-link { margin: 12px 18px 0 0; }
+.finder-pick { text-align: right; }
+.finder-pick strong { font-size: 20px; }
+.finder-pick small { display: block; color: #536576; }
+.finder-pick button { min-width: 132px; margin-top: 18px; }
+
+/* Native modal keeps comparison accessible without leaving the search */
+.finder-dialog { margin: auto; padding: 28px; width: min(900px, 95vw); max-height: 88dvh; overflow: auto; overscroll-behavior: contain; }
+.finder-dialog::backdrop { background: #061e38b5; }
+.finder-dialog .finder-heading { margin-bottom: 10px; }
+.finder-dialog .finder-heading button { padding: 10px; background: var(--mist); }
+.finder-table { overflow-x: auto; margin: 18px 0; }
+.finder-table table { width: 100%; border-collapse: collapse; font-size: 14px; text-align: left; }
+.finder-table th, .finder-table td { min-width: 152px; padding: 12px; vertical-align: top; border-bottom: 1px solid var(--line); }
+.finder-table th:first-child { min-width: 110px; position: sticky; left: 0; background: var(--mist); }
+.finder-table th { font-weight: 700; }
+.finder-table a { color: #0966a5; }
+.finder-table button { display: block; margin-top: 8px; padding: 6px 0; font-size: 13px; color: #a01c26; text-decoration: underline; }
+
+@media (max-width: 1020px) {
+  .guide-library { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .finder-layout { grid-template-columns: 270px minmax(0, 1fr); gap: 20px; }
+  .finder-result { grid-template-columns: 90px minmax(0, 1fr); gap: 15px; }
+  .finder-pick { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; text-align: left; border-top: 1px solid var(--line); padding-top: 12px; }
+  .finder-pick button { margin: 0; }
+}
+@media (max-width: 800px) {
+  .buyer-hero::after { opacity: .35; }
+  .guide-layout, .finder-layout { grid-template-columns: minmax(0, 1fr); padding: 28px 0 44px; }
+  .guide-aside { position: static; }
+  .finder-layout aside { display: contents; }
+  .finder-quote { grid-row: 3; margin-top: 0; }
+  .finder-panel fieldset button { width: auto; margin-right: 6px; padding: 9px 12px; font-size: 14px; }
+  .finder-panel legend { margin-bottom: 2px; }
+}
+@media (max-width: 650px) {
+  .guide-library { grid-template-columns: minmax(0, 1fr); padding: 26px 0; }
+  .guide-copy { font-size: 17px; }
+  .guide-card-body, .guide-actions, .guide-example, .buyer-callout { padding: 20px; }
+  .buyer-callout { flex-direction: column; align-items: flex-start; }
+  .finder-panel, .finder-result, .finder-empty, .finder-dialog { padding: 16px; }
+  .finder-toolbar { top: 74px; }
+  .finder-toolbar h2 { font-size: 21px; }
+  .finder-compare { padding: 8px 10px; flex: none; }
+  .finder-result { grid-template-columns: 64px minmax(0, 1fr); align-items: start; gap: 12px; }
+  .finder-result h3 { font-size: 18px; }
+  .finder-pick strong { font-size: 18px; }
+  .finder-table th, .finder-table td { padding: 9px; min-width: 130px; }
+  .finder-table th:first-child { min-width: 92px; }
+}

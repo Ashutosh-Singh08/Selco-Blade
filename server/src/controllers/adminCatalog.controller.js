@@ -76,6 +76,7 @@ export async function adminCreateApplication(req, res) {
     name: req.body.name,
     slug,
     shortDescription: req.body.shortDescription || '',
+    seo: req.body.seo,
     description: req.body.description || '',
     imageUrl: req.body.imageUrl || '',
     sortOrder: Number(req.body.sortOrder || 0),
@@ -89,7 +90,7 @@ export async function adminUpdateApplication(req, res) {
   const application = await Application.findById(req.params.id);
   if (!application) throw new ApiError(404, 'Application not found.');
   const before = application.toObject();
-  for (const field of ['name','shortDescription','description','imageUrl','sortOrder','status']) {
+  for (const field of ['name','shortDescription','description','imageUrl','sortOrder','status','seo']) {
     if (req.body[field] !== undefined) application[field] = req.body[field];
   }
   if (req.body.slug || req.body.name) {

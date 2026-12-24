@@ -1,3 +1,5 @@
+import { applicationMedia, publicListing, publicGroups, published } from './catalogue';
+
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, '');
 
 export class ApiRequestError extends Error {
@@ -38,9 +40,17 @@ export async function apiFetch(path, options = {}) {
   return payload;
 }
 
+// Share simultaneous requests from navigation, page metadata and page content.
+// Only public catalogue reads belong here. Never cache account or cart data.
+const inFlight = new Map();
+function readPublic(path) {
+  if (!inFlight.has(path)) inFlight.set(path, apiFetch(path).finally(() => inFlight.delete(path)));
+  return inFlight.get(path);
+}
+
 export function getCategories({ status = 'ACTIVE' } = {}) {
   const params = new URLSearchParams({ status });
-  return apiFetch(`/categories?${params}`);
+  return readPublic(`/categories?${params}`);
 }
 
 export function getCategory(identifier) {
@@ -57,23 +67,30 @@ export function getProducts(filters = {}) {
   Object.entries(filters).forEach(([key, value]) => {
     if (value !== undefined && value !== null && value !== '') params.set(key, value);
   });
-  return apiFetch(`/products${params.size ? `?${params}` : ''}`);
+  params.set('storefront', '1');
+  return readPublic(`/products?${params}`).then(publicListing);
 }
 
 export function getProduct(identifier) {
-  return apiFetch(`/products/${encodeURIComponent(identifier)}`);
+  return readPublic(`/products/${encodeURIComponent(identifier)}`).then(response => {
+    if (!published(response.data)) throw new ApiRequestError('Product not found.', 404);
+    return response;
+  });
 }
 
 export function getApplications({ status = 'ACTIVE' } = {}) {
   const params = new URLSearchParams({ status });
-  return apiFetch(`/applications?${params}`);
+  return readPublic(`/applications?${params}`).then(publicGroups);
 }
 
 export function getApplication(identifier) {
-  return apiFetch(`/applications/${encodeURIComponent(identifier)}`);
+  return readPublic(`/applications/${encodeURIComponent(identifier)}`).then(response => {
+    if (!response.data?.productCount) throw new ApiRequestError('Application not found.', 404);
+    return { ...response, data:applicationMedia(response.data) };
+  });
 }
 
-export function getCompanyProfile() { return apiFetch('/company'); }
+export function getCompanyProfile() { return readPublic('/company'); }
 
 export function requestRegistrationOtp(email) { return apiFetch('/auth/register/request-otp', { method: 'POST', body: JSON.stringify({ email }) }); }
 export function verifyRegistrationOtp(email, otp) { return apiFetch('/auth/register/verify-otp', { method: 'POST', body: JSON.stringify({ email, otp }) }); }

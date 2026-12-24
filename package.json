@@ -11,7 +11,7 @@
     "build": "npm run build --workspace client",
     "start": "npm run start --workspace server",
     "seed:product-engine": "npm run seed:product-engine --workspace server",
-    "test": "npm run test --workspace server",
+    "test": "npm run test --workspace server && npm run test --workspace client",
     "promote:staff": "npm run promote:staff --workspace server --",
     "configure:checkout": "npm run configure:checkout --workspace server --",
     "sync:manufacturing": "npm run sync:manufacturing --workspace server",

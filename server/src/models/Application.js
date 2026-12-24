@@ -1,9 +1,11 @@
+import { searchFields } from './catalogueFields.js';
 import mongoose from 'mongoose';
 
 const applicationSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true, minlength: 2, maxlength: 120 },
     slug: { type: String, required: true, unique: true, index: true, lowercase: true, trim: true },
+    seo: searchFields,
     shortDescription: { type: String, trim: true, maxlength: 320, default: '' },
     description: { type: String, trim: true, maxlength: 2500, default: '' },
     imageUrl: { type: String, trim: true, default: '' },

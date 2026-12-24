@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 
 export default function Reveal({ children, className = '', delay = 0, as: Tag = 'div', ...rest }) {
   const ref = useRef(null);
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState(() => typeof window === 'undefined' || Boolean(document.getElementById('page-data')));
 
   useEffect(() => {
+    if (visible) return undefined;
     const node = ref.current;
     if (!node) return undefined;
     if (!('IntersectionObserver' in window) || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {

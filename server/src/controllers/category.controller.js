@@ -1,3 +1,4 @@
+import { storefrontFilter } from '../models/catalogueFields.js';
 import mongoose from 'mongoose';
 import { Category } from '../models/Category.js';
 import { Product } from '../models/Product.js';
@@ -15,7 +16,7 @@ export async function listCategories(req, res) {
 
   const [productCounts, specCounts] = await Promise.all([
     Product.aggregate([
-      { $match: { status: 'ACTIVE', category: { $in: ids } } },
+      { $match: { status: 'ACTIVE', category: { $in: ids }, ...storefrontFilter() } },
       { $group: { _id: '$category', count: { $sum: 1 } } }
     ]),
     SpecificationDefinition.aggregate([

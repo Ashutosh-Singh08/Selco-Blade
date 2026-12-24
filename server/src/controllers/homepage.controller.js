@@ -32,7 +32,7 @@ export async function adminGetHomepageSettings(req, res) {
 export async function adminUpdateHomepageSettings(req, res) {
   const doc = await settingsDoc();
   const before = doc.toObject();
-  const fields = ['eyebrow','headline','highlightedHeadline','description','videoEnabled','featuredProductLimit','applicationLimit'];
+  const fields = ['gallery','testimonial','eyebrow','headline','highlightedHeadline','description','videoEnabled','featuredProductLimit','applicationLimit'];
   for (const field of fields) if (req.body[field] !== undefined) doc[field] = req.body[field];
   const primary = doc.primaryCta?.toObject ? doc.primaryCta.toObject() : (doc.primaryCta || {});
   const secondary = doc.secondaryCta?.toObject ? doc.secondaryCta.toObject() : (doc.secondaryCta || {});

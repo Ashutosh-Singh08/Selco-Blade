@@ -1,3 +1,4 @@
+import { storefrontFilter } from '../models/catalogueFields.js';
 import mongoose from 'mongoose';
 import { Product } from '../models/Product.js';
 import { Application } from '../models/Application.js';
@@ -75,6 +76,7 @@ export async function listProducts(queryParams = {}) {
 
   const query = {};
   if (status !== 'ALL') query.status = status;
+  if (queryParams.storefront === '1') Object.assign(query, storefrontFilter());
   if (sellingMode) query.sellingMode = sellingMode;
 
   if (category) {
@@ -148,6 +150,7 @@ export async function createProduct(payload) {
     sku: payload.sku || undefined,
     category: category._id,
     applications: applicationIds,
+    seo: payload.seo,
     shortDescription: payload.shortDescription ?? '',
     description: payload.description ?? '',
     sellingMode: payload.sellingMode,
@@ -202,6 +205,7 @@ export async function updateProduct(productId, payload) {
     'name',
     'sku',
     'shortDescription',
+    'seo',
     'description',
     'sellingMode',
     'listedPrice',

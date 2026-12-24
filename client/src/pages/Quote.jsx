@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Button } from '../components/Button';
-import { FactoryIcon, RulerIcon, ShieldIcon } from '../components/Icons';
+import { track } from '../components/Analytics';
+import Enquiry from '../components/Enquiry';
+import { formatSpecificationValue } from '../lib/product';
 import { createQuote, getCategories, getProduct, getSpecifications } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { isStaffUser } from '../lib/roles';
@@ -34,9 +36,13 @@ function DynamicSpecificationField({ definition, value, onChange, disabled = fal
 }
 
 export default function Quote() {
-  const { user } = useAuth();
-  const staff = isStaffUser(user);
   const [searchParams] = useSearchParams();
+  return <QuoteRequest key={searchParams.toString()} searchParams={searchParams} />;
+}
+
+function QuoteRequest({ searchParams }) {
+  const { user, loading } = useAuth();
+  const staff = isStaffUser(user);
   const productIdentifier = searchParams.get('product');
   const requestedQuantity = searchParams.get('quantity') || '';
   const requestedType = searchParams.get('type') === 'bulk' ? 'BULK_PRICE' : 'CUSTOM_CONFIGURATION';
@@ -50,11 +56,11 @@ export default function Quote() {
   const [specLoading, setSpecLoading] = useState(false);
   const [preselectedProduct, setPreselectedProduct] = useState(null);
   const [quantity, setQuantity] = useState(requestedQuantity);
-  const [requestType, setRequestType] = useState(requestedType);
+  const [requestType, setRequestType] = useState('CUSTOM_CONFIGURATION');
   const [contact, setContact] = useState({ name: '', companyName: '', phone: '' });
   const [application, setApplication] = useState('');
   const [machineDetails, setMachineDetails] = useState('');
-  const [additionalRequirements, setAdditionalRequirements] = useState('');
+  const [additionalRequirements, setAdditionalRequirements] = useState(() => (searchParams.get('notes') || '').slice(0, 4000));
   const [submitError, setSubmitError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [createdQuote, setCreatedQuote] = useState(null);
@@ -86,9 +92,8 @@ export default function Quote() {
         const product = response.data;
         setPreselectedProduct(product);
         if (product?.category?.slug) setSelectedCategory(product.category.slug);
-        if (!requestedQuantity && product?.moq) setQuantity(String(product.moq));
-        if (requestedType === 'BULK_PRICE') setRequestType('BULK_PRICE');
-        else if (product?.sellingMode === 'STANDARD') setRequestType('BULK_PRICE');
+        if (!requestedQuantity && product?.moq) setQuantity((current) => current || String(product.moq));
+        if (product?.sellingMode === 'STANDARD' || (requestedType === 'BULK_PRICE' && product?.sellingMode === 'BOTH')) setRequestType('BULK_PRICE');
       })
       .catch(() => { if (!cancelled) setPreselectedProduct(null); });
     return () => { cancelled = true; };
@@ -97,6 +102,7 @@ export default function Quote() {
   useEffect(() => {
     if (!selectedCategory) {
       setDefinitions([]);
+      setSpecLoading(false);
       return undefined;
     }
     let cancelled = false;
@@ -153,6 +159,7 @@ export default function Quote() {
         machineDetails,
         additionalRequirements
       });
+      track('generate_lead', { method:'quotation' });
       setCreatedQuote(response.data);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (error) {
@@ -163,40 +170,122 @@ export default function Quote() {
   };
 
   if (staff) {
-    return <section className="section staff-customer-action-block"><div className="shell"><div className="staff-action-card"><span>STAFF ACCOUNT</span><h1>Customer quotation requests are disabled for staff.</h1><p>Use the catalogue for technical reference and the Admin Console for quotation review and operational work. Staff accounts cannot create customer quotes, carts, or orders.</p><div><Button to="/admin">Open Admin Console</Button><Button to="/products" variant="outline">View catalogue</Button></div></div></div></section>;
+    return <section className="section staff-customer-action-block"><div className="shell"><div className="staff-action-card"><span>Staff account</span><h1>Quotes are for customer accounts.</h1><p>Review existing requests in the Admin Console or browse the catalogue for specifications.</p><div><Button to="/admin">Open Admin Console</Button><Button to="/products" variant="outline">View catalogue</Button></div></div></div></section>;
   }
 
   if (createdQuote) {
-    return <section className="section quote-success"><div className="shell"><div className="success-box"><span>QUOTE REQUESTED</span><h1>Request {createdQuote.quoteNumber} is with Selco.</h1><p>Your request has been submitted to Selco. Sales can review the requirement, send commercial pricing with a validity date, and you can accept or decline the quotation from your account.</p><div className="success-actions"><Button to={`/quotes/${createdQuote.quoteNumber}`}>View request</Button><Button to="/account?tab=quotes" variant="outline">My quotations</Button></div></div></div></section>;
+    return <section className="section quote-success"><div className="shell"><div className="success-box"><span>Quote requested</span><h1>We’ve received request {createdQuote.quoteNumber}.</h1><p>Selco will review your requirements. You can track the request and accept or decline the quote in your account.</p><div className="success-actions"><Button to={`/quotes/${createdQuote.quoteNumber}`}>View request</Button><Button to="/account?tab=quotes" variant="outline">My quotations</Button></div></div></div></section>;
   }
+
+  const returnParams = new URLSearchParams(searchParams);
+  if (additionalRequirements) returnParams.set('notes', additionalRequirements);
+  else returnParams.delete('notes');
+  if (quantity) returnParams.set('quantity', quantity);
+  else returnParams.delete('quantity');
+  returnParams.set('type', isBulk ? 'bulk' : 'custom');
+  const loginState = { from: `/quote?${returnParams}` };
 
   return (
     <>
-      <section className="page-hero quote-hero"><div className="shell quote-hero-grid"><div><div className="eyebrow light-eyebrow">Request a quotation</div><h1>Tell us exactly<br />what you need.</h1><p>Custom specifications and bulk-price requests now enter Selco's real quotation workflow.</p></div><div className="quote-hero-points"><span><RulerIcon /> Dynamic dimensions</span><span><ShieldIcon /> Locked acceptance</span><span><FactoryIcon /> Staff review</span></div></div></section>
-      <section className="section quote-section">
+      <section className="page-hero quote-hero selco-lead-hero">
+        <div className="shell">
+          <div className="eyebrow light-eyebrow">Custom blades & bulk pricing</div>
+          <h1>Request a quotation.</h1>
+          <p>Ask a quick question or sign in for a written quote you can review and accept in your account.</p>
+        </div>
+      </section>
+      <section className="section quote-section selco-quote">
         <div className="shell quote-layout">
-          <aside className="quote-aside"><span>QUOTE WORKFLOW</span><ol><li className="active"><b>01</b> Requirements</li><li><b>02</b> Under review</li><li><b>03</b> Quote sent</li><li><b>04</b> Acceptance</li><li><b>05</b> Payment & order</li></ol><p>Your request moves through review, quotation and acceptance while preserving the submitted technical requirement.</p></aside>
-          <form className="quote-form" onSubmit={submit}>
-            {preselectedProduct && <div className="quote-product-context"><span>Request started from product</span><strong>{preselectedProduct.name}</strong><small>{preselectedProduct.category?.name}</small></div>}
+          <aside className="quote-aside">
+            <span>How to get a quote</span>
+            <ol><li className="active"><b>01</b> Share your requirements</li><li><b>02</b> Selco checks the fit and price</li><li><b>03</b> Review your quote</li></ol>
+            <p>Not sure of the dimensions? Include your machine model and the material you cut.</p>
+          </aside>
+          <div className="quote-options">
+            {!loading && (
+              <Enquiry product={preselectedProduct} quantity={quantity} onQuantityChange={setQuantity}
+                notes={additionalRequirements} onNotesChange={setAdditionalRequirements} />
+            )}
+            <form className="quote-form" onSubmit={submit}>
+              <div className="formal-quote-heading">
+                <h2>Formal quotation</h2>
+                {!loading && !user && <Link to="/login" state={loginState}>Sign in to submit →</Link>}
+              </div>
+              {preselectedProduct && <div className="quote-product-context"><span>Selected blade</span><strong><Link to={`/products/${encodeURIComponent(preselectedProduct.slug || preselectedProduct._id)}`}>{preselectedProduct.name}</Link></strong><small>{preselectedProduct.category?.name}</small></div>}
 
-            <div className="form-section"><div className="form-section-title"><span>01</span><div><h2>Request type</h2><p>Choose whether you need a different configuration or better pricing for a listed product.</p></div></div><div className="quote-type-toggle"><button type="button" disabled={preselectedProduct?.sellingMode === 'STANDARD'} className={!isBulk ? 'active' : ''} onClick={() => setRequestType('CUSTOM_CONFIGURATION')}><strong>Custom configuration</strong><span>Different dimensions or technical requirements</span></button><button type="button" disabled={!preselectedProduct || preselectedProduct?.sellingMode === 'CUSTOM'} className={isBulk ? 'active' : ''} onClick={() => { setRequestType('BULK_PRICE'); if (preselectedProduct?.moq && Number(quantity || 0) < preselectedProduct.moq) setQuantity(String(preselectedProduct.moq)); }}><strong>Bulk pricing</strong><span>Better commercial price for the listed configuration</span></button></div></div>
+              <div className="form-section">
+                <div className="form-section-title"><span>01</span><div><h2>Request type</h2><p>Choose a custom blade or ask about pricing for a larger order.</p></div></div>
+                <div className="quote-type-toggle">
+                  <button type="button" disabled={preselectedProduct?.sellingMode === 'STANDARD'} aria-pressed={!isBulk} className={!isBulk ? 'active' : ''} onClick={() => setRequestType('CUSTOM_CONFIGURATION')}>
+                    <strong>Custom blade</strong><span>Specify dimensions, material or edge</span>
+                  </button>
+                  <button type="button" disabled={!preselectedProduct || preselectedProduct.sellingMode === 'CUSTOM'} aria-pressed={isBulk} className={isBulk ? 'active' : ''} onClick={() => {
+                    setRequestType('BULK_PRICE');
+                    if (Number(quantity) < preselectedProduct.moq) setQuantity(String(preselectedProduct.moq));
+                  }}>
+                    <strong>Bulk pricing</strong><span>Order more of the same size and finish</span>
+                  </button>
+                </div>
+                {!preselectedProduct && <div className="live-data-note">For bulk pricing, <Link to="/products">choose a product in the catalogue</Link> first.</div>}
+              </div>
 
-            <div className="form-section"><div className="form-section-title"><span>02</span><div><h2>Contact details</h2><p>The email is tied to the authenticated account; name, phone and company are snapshotted with this request.</p></div></div>{user ? <div className="field-grid"><label>Contact name<input required value={contact.name} onChange={(e) => setContact((current) => ({ ...current, name: e.target.value }))} /></label><label>Company name<input value={contact.companyName} onChange={(e) => setContact((current) => ({ ...current, companyName: e.target.value }))} placeholder="Optional" /></label><label>Email<input disabled value={user.email} /></label><label>Phone<input required value={contact.phone} onChange={(e) => setContact((current) => ({ ...current, phone: e.target.value }))} placeholder="+91" /></label></div> : <div className="quote-login-required"><strong>Account required to submit</strong><p>You can configure the request while logged out, but quotation records belong to a customer account.</p><Link to="/login" state={{ from: `${window.location.pathname}${window.location.search}` }}>Sign in</Link><span>or</span><Link to="/register">Create account</Link></div>}</div>
+              <div className="form-section">
+                <div className="form-section-title"><span>02</span><div><h2>Contact details</h2><p>Who should we contact about this quote?</p></div></div>
+                {user ? (
+                  <div className="field-grid">
+                    <label>Contact name<input required autoComplete="name" value={contact.name} onChange={(e) => setContact((current) => ({ ...current, name: e.target.value }))} /></label>
+                    <label>Company name<input autoComplete="organization" value={contact.companyName} onChange={(e) => setContact((current) => ({ ...current, companyName: e.target.value }))} placeholder="Optional" /></label>
+                    <label>Email<input disabled value={user.email} /></label>
+                    <label>Phone<input required type="tel" autoComplete="tel" value={contact.phone} onChange={(e) => setContact((current) => ({ ...current, phone: e.target.value }))} placeholder="+91" /></label>
+                  </div>
+                ) : (
+                  <div className="quote-login-required"><strong>Sign in before completing the form</strong><p>Your account keeps your quotes and replies together.</p><Link to="/login" state={loginState}>Sign in</Link><span>or</span><Link to="/register">Create account</Link></div>
+                )}
+              </div>
 
-            <div className="form-section"><div className="form-section-title"><span>03</span><div><h2>Product category</h2><p>Select the product family that best matches the requirement.</p></div></div><div className="field-grid"><label className="full">Category<select required disabled={categoryLoading || Boolean(preselectedProduct)} value={selectedCategory} onChange={(event) => setSelectedCategory(event.target.value)}><option value="">{categoryLoading ? 'Loading categories…' : 'Select product category'}</option>{categories.map((category) => <option key={category._id} value={category.slug}>{category.name}</option>)}</select></label></div>{categoryError && <div className="dynamic-form-placeholder error-text">Could not load categories: {categoryError}</div>}{selectedCategoryName && <div className="live-data-note">Specifications configured for <strong>{selectedCategoryName}</strong> are shown below.</div>}</div>
+              <div className="form-section">
+                <div className="form-section-title"><span>03</span><div><h2>Product category</h2><p>Choose the blade family closest to your needs.</p></div></div>
+                <div className="field-grid"><label className="full">Category
+                  <select required disabled={categoryLoading || Boolean(preselectedProduct)} value={selectedCategory} onChange={(event) => setSelectedCategory(event.target.value)}>
+                    <option value="">{categoryLoading ? 'Loading categories…' : 'Select product category'}</option>
+                    {categories.map((category) => <option key={category._id} value={category.slug}>{category.name}</option>)}
+                  </select>
+                </label></div>
+                {categoryError && <div className="dynamic-form-placeholder error-text">Categories are unavailable. Please try again or use the quick enquiry above.</div>}
+              </div>
 
-            <div className="form-section"><div className="form-section-title"><span>04</span><div><h2>Technical specification</h2><p>{isBulk ? 'Bulk pricing uses the listed product configuration and stores a snapshot of it.' : 'Fields change automatically by category and are validated again when the request is submitted.'}</p></div></div>
-              {!selectedCategory && <div className="dynamic-form-placeholder">Select a category to load its common and category-specific specifications.</div>}
-              {selectedCategory && specLoading && <div className="dynamic-form-placeholder">Loading specification definitions…</div>}
-              {selectedCategory && !specLoading && definitions.length === 0 && <div className="dynamic-form-placeholder">No active specification definitions are configured for this category yet.</div>}
-              {!specLoading && definitions.length > 0 && <div className="field-grid thirds dynamic-spec-grid">{definitions.map((definition) => <DynamicSpecificationField key={definition._id} definition={definition} disabled={isBulk} value={specValues[definition.key]} onChange={(value) => setSpecValues((current) => ({ ...current, [definition.key]: value }))} />)}</div>}
-            </div>
+              <div className="form-section">
+                <div className="form-section-title"><span>04</span><div><h2>Blade specifications</h2><p>{isBulk ? 'These are the listed specifications for your order.' : 'Enter the measurements you know. Marked fields are required.'}</p></div></div>
+                {isBulk ? (
+                  <div className="spec-table">
+                    {preselectedProduct.specifications?.length ? preselectedProduct.specifications.map((spec) => <div key={spec.key}><span>{spec.name}</span><strong>{formatSpecificationValue(spec)}</strong></div>) : <p>Use the standard size for {preselectedProduct.name}.</p>}
+                  </div>
+                ) : (
+                  <>
+                    {!selectedCategory && <div className="dynamic-form-placeholder">Choose a category to see the measurements we need.</div>}
+                    {selectedCategory && specLoading && <div className="dynamic-form-placeholder">Loading specifications…</div>}
+                    {selectedCategory && !specLoading && !definitions.length && <div className="dynamic-form-placeholder">Include your dimensions for {selectedCategoryName || 'this blade'} under additional requirements.</div>}
+                    {!specLoading && definitions.length > 0 && <div className="field-grid thirds dynamic-spec-grid">{definitions.map((definition) => <DynamicSpecificationField key={definition._id} definition={definition} value={specValues[definition.key]} onChange={(value) => setSpecValues((current) => ({ ...current, [definition.key]: value }))} />)}</div>}
+                  </>
+                )}
+              </div>
 
-            <div className="form-section"><div className="form-section-title"><span>05</span><div><h2>Application & quantity</h2><p>Context helps Selco review production feasibility and commercial pricing.</p></div></div><div className="field-grid"><label>Quantity<input required min={isBulk && preselectedProduct?.moq ? preselectedProduct.moq : 1} type="number" value={quantity} onChange={(event) => setQuantity(event.target.value)} placeholder="Required units" /></label><label>Machine / model<input value={machineDetails} onChange={(event) => setMachineDetails(event.target.value)} placeholder="If relevant" /></label><label className="full">Application<textarea rows="4" value={application} onChange={(event) => setApplication(event.target.value)} placeholder="What material are you cutting? Describe the machine and cutting process where relevant." /></label><label className="full">Additional requirements<textarea rows="4" value={additionalRequirements} onChange={(event) => setAdditionalRequirements(event.target.value)} placeholder="Edge preference, tolerance, delivery notes or any other information." /></label></div></div>
-
-            {submitError && <div className="form-alert error">{submitError}</div>}
-            <div className="quote-submit"><div><strong>{user ? 'This creates a real quotation record.' : 'Sign in before final submission.'}</strong><p>Acceptance later locks the quote. Payment and conversion to an order remain separate later milestones.</p></div><Button type="submit" disabled={submitting}>{submitting ? 'Submitting…' : isBulk ? 'Request better price' : 'Submit quote request'}</Button></div>
-          </form>
+              <div className="form-section">
+                <div className="form-section-title"><span>05</span><div><h2>Application & quantity</h2><p>Tell us what you cut and how many units you need.</p></div></div>
+                <div className="field-grid">
+                  <label>Quantity<input required min={isBulk && preselectedProduct?.moq ? preselectedProduct.moq : 1} type="number" inputMode="numeric" value={quantity} onChange={(event) => setQuantity(event.target.value)} placeholder="Required units" /></label>
+                  <label>Machine / model<input value={machineDetails} onChange={(event) => setMachineDetails(event.target.value)} placeholder="If relevant" /></label>
+                  <label className="full">Application<textarea rows="3" value={application} onChange={(event) => setApplication(event.target.value)} placeholder="Material, thickness and cutting process" /></label>
+                  <label className="full">Additional requirements<textarea rows="3" maxLength={4000} value={additionalRequirements} onChange={(event) => setAdditionalRequirements(event.target.value)} placeholder="Edge preference, tolerance or delivery notes" /></label>
+                </div>
+              </div>
+              {submitError && <div className="form-alert error" role="alert">{submitError}</div>}
+              <div className="quote-submit">
+                <div><strong>Review your details before sending.</strong><p>Requesting a quote does not place an order.</p></div>
+                {user ? <Button type="submit" disabled={submitting || specLoading || categoryLoading}>{submitting ? 'Submitting…' : isBulk ? 'Request bulk pricing' : 'Submit quote request'}</Button> : <Button to="/login" state={loginState}>Sign in to submit</Button>}
+              </div>
+            </form>
+          </div>
         </div>
       </section>
     </>

@@ -27,6 +27,15 @@ const homepageSettingsSchema = new mongoose.Schema({
   },
   heroVideo: { type: mediaSchema, default: () => ({ resourceType: 'video' }) },
   heroPoster: { type: mediaSchema, default: () => ({ resourceType: 'image' }) },
+  gallery: {
+    type: [{ _id:false, url:{type:String, required:true, match:/^(https:\/\/|\/uploads\/)/}, caption:{type:String, required:true, trim:true, maxlength:160} }],
+    validate: photos => photos.length <= 6,
+    default: []
+  },
+  testimonial: {
+    quote: { type:String, trim:true, maxlength:500, default:'' },
+    attribution: { type:String, trim:true, maxlength:100, default:'' }
+  },
   videoEnabled: { type: Boolean, default: true },
   featuredProductLimit: { type: Number, min: 1, max: 6, default: 3 },
   applicationLimit: { type: Number, min: 3, max: 8, default: 6 }

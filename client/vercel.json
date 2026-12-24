@@ -1,13 +1,17 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm run build",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "functions": {
+    "api/storefront.js": { "includeFiles": ".render/**" }
+  },
   "rewrites": [
-    {
-      "source": "/api/:path*",
-      "destination": "https://selco-blade-1.onrender.com/api/:path*"
-    },
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
+    { "source": "/sitemap.xml", "destination": "/api/storefront?route=/sitemap.xml" },
+    { "source": "/:section(products|applications)", "destination": "/api/storefront?route=/:section" },
+    { "source": "/:section(products|applications|categories)/:slug", "destination": "/api/storefront?route=/:section/:slug" },
+    { "source": "/:section(account|cart|checkout|login|register|forgot-password|orders|quotes|admin)/:path*", "destination": "/private" },
+    { "source": "/api/:path*", "destination": "https://selco-blade-1.onrender.com/api/:path*" },
+    { "source": "/uploads/:path*", "destination": "https://selco-blade-1.onrender.com/uploads/:path*" }
   ]
 }

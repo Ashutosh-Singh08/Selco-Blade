@@ -1,3 +1,4 @@
+import { searchFields } from './catalogueFields.js';
 import mongoose from 'mongoose';
 
 const moneySchema = new mongoose.Schema(
@@ -21,6 +22,7 @@ const imageSchema = new mongoose.Schema(
 
 const productSchema = new mongoose.Schema(
   {
+    seo: searchFields,
     name: {
       type: String,
       required: true,

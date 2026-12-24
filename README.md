@@ -1,6 +1,6 @@
 # Selco Blade Industries — Ecommerce + Operations Platform
 
-M12.1 production-readiness package with Selco's **seller-confirmed manual payment flow**.
+M13–M16 storefront for [Selco Blade Industries](https://www.selcoblade.com/), retaining M12.1's **seller-confirmed manual payment flow**. See [storefront deployment and verification](STOREFRONT.md) for Vercel, search, optional WhatsApp and analytics setup.
 
 ## Launch order flow
 

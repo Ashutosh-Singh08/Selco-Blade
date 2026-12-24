@@ -4,12 +4,14 @@ import { CartIcon, CloseIcon, MenuIcon, Search, User } from './Icons';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { isStaffUser, roleLabel } from '../lib/roles';
-import { getCompanyProfile } from '../lib/api';
+import { usePageData } from '../lib/pageData';
+import { phoneLink, useCompanyProfile } from './Enquiry';
 
 const customerNav = [
   ['Products', '/products'],
   ['Applications', '/applications'],
-  ['Custom Blades', '/quote'],
+  ['Blade Finder', '/blade-finder'],
+  ['Guides', '/resources'],
   ['About', '/about'],
   ['Contact', '/contact']
 ];
@@ -25,7 +27,8 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
-  const [company, setCompany] = useState(null);
+  const { company: initialCompany } = usePageData();
+  const company = useCompanyProfile(initialCompany);
   const navigate = useNavigate();
   const { itemCount } = useCart();
   const { user } = useAuth();
@@ -33,17 +36,19 @@ export default function Navbar() {
   const nav = staff ? staffNav : customerNav;
 
   useEffect(() => {
-    let live = true;
-    getCompanyProfile().then((res) => { if (live) setCompany(res.data); }).catch(() => {});
-    return () => { live = false; };
-  }, []);
-
-  useEffect(() => {
     const closeOnDesktop = () => {
       if (window.innerWidth > 960) setOpen(false);
     };
     window.addEventListener('resize', closeOnDesktop);
     return () => window.removeEventListener('resize', closeOnDesktop);
+  }, []);
+
+  useEffect(() => {
+    const close = event => {
+      if (event.key === 'Escape') { setOpen(false); setSearchOpen(false); }
+    };
+    window.addEventListener('keydown', close);
+    return () => window.removeEventListener('keydown', close);
   }, []);
 
   const submitSearch = (event) => {
@@ -57,14 +62,14 @@ export default function Navbar() {
     <>
       <div className="utility-bar">
         <div className="shell utility-inner">
-          <div className="utility-copy">Industrial cutting solutions • Standard & custom configurations</div>
+          <div className="utility-copy">Selco Blade Industries &nbsp; / &nbsp; New Delhi, India</div>
           <div className="utility-links">
             {company?.phoneNumbers?.[0]
-              ? <a href={`tel:+91${company.phoneNumbers[0].replace(/\D/g, '')}`}>Call</a>
+              ? <a href={phoneLink(company.phoneNumbers[0])}>Call</a>
               : <Link to="/contact">Call</Link>}
             {company?.email
               ? <a href={`mailto:${company.email}`}>Email</a>
-              : <Link to="/contact">Email</Link>}
+              : <Link to="/contact">Enquire</Link>}
             {!staff && <Link to="/quote">Request a Quote</Link>}
             {!staff && <Link to={user ? "/account?tab=orders" : "/login"}>Track Order</Link>}
             {staff && <Link to="/admin">{roleLabel(user.role)} Desk</Link>}
@@ -74,7 +79,7 @@ export default function Navbar() {
       <header className="site-header">
         <div className="shell nav-shell">
           <Link to="/" className="brand" aria-label="Selco Blade Industries home">
-            <img src="/selco-logo.jpeg" alt="Selco Blade Industries" />
+            <img width="636" height="187" src="/brand.webp" alt="Selco Blade Industries" />
           </Link>
           <nav className="desktop-nav" aria-label="Primary navigation">
             {nav.map(([label, path]) => (
@@ -107,7 +112,7 @@ export default function Navbar() {
         </div>
       )}
 
-      <div className={`mobile-drawer ${open ? 'open' : ''}`} aria-hidden={!open}>
+      <div className={`mobile-drawer ${open ? 'open' : ''}`} aria-hidden={!open} inert={!open}>
         <button className="drawer-backdrop" onClick={() => setOpen(false)} aria-label="Close menu" />
         <div className="drawer-panel">
           <div className="drawer-head">

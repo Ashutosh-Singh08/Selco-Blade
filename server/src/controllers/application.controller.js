@@ -1,3 +1,4 @@
+import { storefrontFilter } from '../models/catalogueFields.js';
 import mongoose from 'mongoose';
 import { Application } from '../models/Application.js';
 import { Product } from '../models/Product.js';
@@ -11,7 +12,7 @@ export async function listApplications(req, res) {
   const applications = await Application.find(query).sort({ sortOrder: 1, name: 1 }).lean();
   const ids = applications.map((item) => item._id);
   const counts = await Product.aggregate([
-    { $match: { status: 'ACTIVE', applications: { $in: ids } } },
+    { $match: { status: 'ACTIVE', applications: { $in: ids }, ...storefrontFilter() } },
     { $unwind: '$applications' },
     { $match: { applications: { $in: ids } } },
     { $group: { _id: '$applications', count: { $sum: 1 } } }
@@ -33,6 +34,6 @@ export async function getApplication(req, res) {
 
   const application = await Application.findOne(query).lean();
   if (!application) throw new ApiError(404, 'Application not found.');
-  const productCount = await Product.countDocuments({ status: 'ACTIVE', applications: application._id });
+  const productCount = await Product.countDocuments({ status: 'ACTIVE', applications: application._id, ...storefrontFilter() });
   res.json({ success: true, data: { ...application, productCount } });
 }

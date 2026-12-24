@@ -3,6 +3,7 @@ node_modules
 .env.*
 !.env.example
 dist
+client/.render/
 .DS_Store
 *.log
 

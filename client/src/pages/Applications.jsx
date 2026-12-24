@@ -1,63 +1,87 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '../components/Button';
-import SectionHeading from '../components/SectionHeading';
 import { ArrowRight } from '../components/Icons';
-import Reveal from '../components/Reveal';
-import { getApplications } from '../lib/api';
+import { usePageData } from '../lib/pageData';
 import { InlineError } from '../components/AsyncState';
+import { applicationGuide } from '../data/industry';
+import { getApplications } from '../lib/api';
+import './catalogue.css';
 
 export default function Applications() {
-  const [applications, setApplications] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const { applications: initialApplications } = usePageData();
+  const [items, setItems] = useState(initialApplications || null);
+  const applications = items?.filter((item) => item.productCount > 0);
+  const [error, setError] = useState(false);
+  const [retry, setRetry] = useState(0);
 
   useEffect(() => {
+    if (items) return;
     let cancelled = false;
+    setError(false);
     getApplications()
-      .then((response) => { if (!cancelled) setApplications(response.data || []); })
-      .catch((requestError) => { if (!cancelled) setError(requestError.message); })
-      .finally(() => { if (!cancelled) setLoading(false); });
+      .then(({ data }) => { if (!cancelled) setItems(data || []); })
+      .catch(() => { if (!cancelled) setError(true); });
     return () => { cancelled = true; };
-  }, []);
+  }, [items, retry]);
 
   return (
     <>
-      <section className="page-hero applications-hero">
+      <section className="page-hero applications-hero catalogue-hero">
         <div className="shell">
-          <div className="eyebrow light-eyebrow">Applications</div>
-          <h1>The material comes first.</h1>
-          <p>Choose an application to see products linked to that cutting environment. A single Selco product can serve several applications.</p>
+          <div className="eyebrow light-eyebrow">Cutting applications</div>
+          <h1>What are you cutting?</h1>
+          <p>Choose your material to compare blades for the job, from splitting leather and EVA sheets to cutting paper and tissue rolls.</p>
+          <div className="catalogue-actions">
+            <Button to="/blade-finder">Find a blade</Button>
+            <Link className="text-link inverse" to="/products">Shop by category <ArrowRight /></Link>
+          </div>
         </div>
       </section>
-      <section className="section">
+      <section className="section catalogue-section">
         <div className="shell">
-          <SectionHeading eyebrow="Application groups" title="Find blades by the work they need to do." copy="These groups are managed from the Selco Admin Console and connect directly to the live product catalogue." />
-          {loading && <div className="application-loading-grid">{Array.from({length:6}).map((_,i)=><div className="application-card application-card-skeleton" key={i}/>)}</div>}
-          {!loading && error && <InlineError title="Applications unavailable" message={error} />}
-          {!loading && !error && (
+          {error && <InlineError title="We couldn’t load the applications" message="Please try again or browse the full product catalogue." onRetry={() => setRetry((value) => value + 1)} />}
+          {!applications && !error && (
+            <div className="application-loading-grid" aria-label="Loading applications">
+              {Array.from({ length: 6 }, (_, index) => <div className="application-card application-card-skeleton" key={index} />)}
+            </div>
+          )}
+          {applications?.length === 0 && (
+            <div className="application-empty">
+              <strong>No applications to browse right now</strong>
+              <p>Explore the full blade range or send us your cutting requirements.</p>
+              <Button to="/products" variant="outline">All products</Button>
+            </div>
+          )}
+          {applications?.length > 0 && (
             <div className="application-card-grid">
-              {applications.map((item, idx) => (
-                <Reveal as="div" key={item._id} delay={(idx % 6) * 55}>
-                  <Link className="application-card-link" to={`/applications/${item.slug}`}>
-                    <div className="application-card-number">{String(idx + 1).padStart(2,'0')}</div>
-                    <div className={`application-card-art ${item.imageUrl ? 'has-image' : 'fallback'}`} aria-hidden="true">
-                      {item.imageUrl ? <img src={item.imageUrl} alt="" loading="lazy" /> : <span className={`application-card-fallback application-card-fallback-${(idx % 4) + 1}`} />}
-                      {item.imageUrl && <span className="application-card-image-shade" />}
+              {applications.map((item, index) => (
+                <Link key={item._id} className="application-card-link" to={`/applications/${item.slug}`}>
+                  <div className={`application-card-art ${item.imageUrl ? 'has-image' : 'fallback'}`} aria-hidden="true">
+                    {item.imageUrl ? <img src={item.imageUrl} alt="" loading="lazy" /> : <span className={`application-card-fallback application-card-fallback-${(index % 4) + 1}`} />}
+                    {item.imageUrl && <span className="application-card-image-shade" />}
+                  </div>
+                  <div className="application-card-copy">
+                    <div><h2>{item.name}</h2><p>{item.shortDescription || applicationGuide(item)}</p></div>
+                    <div className="application-card-meta">
+                      <span>{item.productCount} product{item.productCount === 1 ? '' : 's'}</span>
+                      <strong>View blades <ArrowRight /></strong>
                     </div>
-                    <div className="application-card-copy">
-                      <div><h2>{item.name}</h2><p>{item.shortDescription || 'Explore products configured for this application.'}</p></div>
-                      <div className="application-card-meta"><span>{item.productCount ?? 0} product{item.productCount === 1 ? '' : 's'}</span><strong>Explore <ArrowRight /></strong></div>
-                    </div>
-                  </Link>
-                </Reveal>
+                  </div>
+                </Link>
               ))}
             </div>
           )}
         </div>
       </section>
-      <section className="bulk-cta">
-        <div className="shell bulk-inner"><div><div className="eyebrow light-eyebrow">Not sure where your requirement fits?</div><h2>Describe the cut.</h2><p>Send the material, machine and dimensions. Selco can review the requirement through the custom quote workflow.</p></div><Button to="/quote" variant="white">Request a quote</Button></div>
+      <section className="bulk-cta catalogue-quote">
+        <div className="shell bulk-inner">
+          <div>
+            <h2>Need a different size or edge?</h2>
+            <p>Tell us what you cut, your machine model and the dimensions of your current blade. Include the quantity you need for a custom quote.</p>
+          </div>
+          <Button to="/quote" variant="white">Request a quote</Button>
+        </div>
       </section>
     </>
   );

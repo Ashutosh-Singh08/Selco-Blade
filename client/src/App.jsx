@@ -1,4 +1,9 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { lazy, Suspense } from 'react';
+import { Routes, Route } from 'react-router-dom';
+import Resources from './pages/Resources';
+import BladeFinder from './pages/BladeFinder';
+import Catalogue from './pages/Catalogue';
+import Manufacturing from './pages/Manufacturing';
 import Layout from './components/Layout';
 import ProtectedRoute from './components/ProtectedRoute';
 import RoleRoute from './components/RoleRoute';
@@ -10,31 +15,39 @@ import Applications from './pages/Applications';
 import ApplicationDetail from './pages/ApplicationDetail';
 import About from './pages/About';
 import Contact from './pages/Contact';
-import Cart from './pages/Cart';
-import Login from './pages/Login';
-import Register from './pages/Register';
-import ForgotPassword from './pages/ForgotPassword';
-import Account from './pages/Account';
-import QuoteDetail from './pages/QuoteDetail';
-import AdminQuotes from './pages/AdminQuotes';
-import Checkout from './pages/Checkout';
-import OrderDetail from './pages/OrderDetail';
-import AdminOrders from './pages/AdminOrders';
-import AdminManufacturing from './pages/AdminManufacturing';
-import AdminShipping from './pages/AdminShipping';
-import AdminInvoices from './pages/AdminInvoices';
-import AdminConsoleLayout from './components/AdminConsoleLayout';
-import AdminDashboard from './pages/AdminDashboard';
-import AdminCatalog from './pages/AdminCatalog';
-import AdminCustomers from './pages/AdminCustomers';
-import AdminOffers from './pages/AdminOffers';
-import AdminSettings from './pages/AdminSettings';
-import AdminAudit from './pages/AdminAudit';
-import AdminHomepage from './pages/AdminHomepage';
 import NotFound from './pages/NotFound';
 
+const Cart = lazy(() => import('./pages/Cart'));
+const Login = lazy(() => import('./pages/Login'));
+const Register = lazy(() => import('./pages/Register'));
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
+const Account = lazy(() => import('./pages/Account'));
+const QuoteDetail = lazy(() => import('./pages/QuoteDetail'));
+
+const Checkout = lazy(() => import('./pages/Checkout'));
+const OrderDetail = lazy(() => import('./pages/OrderDetail'));
+const AdminQuotes = lazy(() => import('./pages/AdminQuotes'));
+const AdminConsoleLayout = lazy(() => import('./components/AdminConsoleLayout'));
+const AdminOrders = lazy(() => import('./pages/AdminOrders'));
+const AdminManufacturing = lazy(() => import('./pages/AdminManufacturing'));
+const AdminShipping = lazy(() => import('./pages/AdminShipping'));
+const AdminInvoices = lazy(() => import('./pages/AdminInvoices'));
+const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
+const AdminCatalog = lazy(() => import('./pages/AdminCatalog'));
+const AdminCustomers = lazy(() => import('./pages/AdminCustomers'));
+const AdminOffers = lazy(() => import('./pages/AdminOffers'));
+const AdminSettings = lazy(() => import('./pages/AdminSettings'));
+const AdminAudit = lazy(() => import('./pages/AdminAudit'));
+const AdminHomepage = lazy(() => import('./pages/AdminHomepage'));
+
 export default function App() {
-  return <BrowserRouter><Routes><Route element={<Layout />}>
+  return <Suspense fallback={<p className="shell section" role="status">Loading…</p>}><Routes><Route element={<Layout />}>
+    <Route path="/catalogue" element={<Catalogue />} />
+    <Route path="/blade-finder" element={<BladeFinder />} />
+    <Route path="/categories/:slug" element={<Products />} />
+    <Route path="/manufacturing" element={<Manufacturing />} />
+    <Route path="/resources" element={<Resources />} />
+    <Route path="/resources/:slug" element={<Resources />} />
     <Route path="/" element={<Home />} />
     <Route path="/products" element={<Products />} />
     <Route path="/products/:id" element={<ProductDetail />} />
@@ -67,5 +80,5 @@ export default function App() {
       <Route path="audit" element={<RoleRoute roles={['SUPER_ADMIN']}><AdminAudit /></RoleRoute>} />
     </Route>
     <Route path="*" element={<NotFound />} />
-  </Route></Routes></BrowserRouter>;
+  </Route></Routes></Suspense>;
 }

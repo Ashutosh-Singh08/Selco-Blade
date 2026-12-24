@@ -22,6 +22,20 @@ function Field({ label, hint, className='', children }) {
   return <label className={`catalog-field ${className}`}><span className="catalog-field-label">{label}</span>{children}{hint && <small>{hint}</small>}</label>;
 }
 
+function SearchFields({ item, update }) {
+  const seo = item.seo || {};
+  const change = (field,value) => update({ ...item, seo:{ ...seo, [field]:value } });
+  return <details className="search-fields">
+    <summary>Google Search appearance</summary>
+    <p>Leave blank to generate titles and descriptions from the catalogue.</p>
+    <Field label="Page title"><input maxLength={100} value={seo.title || ''} onChange={e => change('title',e.target.value)} /></Field>
+    <Field label="Meta description"><textarea rows={3} maxLength={180} value={seo.description || ''} onChange={e => change('description',e.target.value)} /></Field>
+    <label><input type="checkbox" checked={Boolean(seo.noindex)} onChange={e => change('noindex',e.target.checked)} /> Exclude from search and sitemap (still visible to customers)</label>
+    <p><strong>Preview: {seo.title || item.name || 'Page name'} | Selco Blade Industries</strong><br/>{seo.description || item.shortDescription || item.description}</p>
+    <small>Before publishing, check the name, description, photo, specifications and pricing. Use Inactive to save a draft.</small>
+  </details>;
+}
+
 function SectionTitle({ eyebrow, title, copy }) {
   return <div className="catalog-section-title"><div><span>{eyebrow}</span><h3>{title}</h3></div>{copy && <p>{copy}</p>}</div>;
 }
@@ -80,6 +94,7 @@ export default function AdminCatalog({ initialTab = 'products' }) {
         name:data.name || '', sku:data.sku || '', categoryId:data.category?._id || data.category || '',
         applicationIds:(data.applications || []).map((entry) => String(entry._id || entry)),
         sellingMode:data.sellingMode, price:data.listedPrice?.amount ?? '', moq:data.moq || 1,
+        slug:data.slug, seo:data.seo,
         shortDescription:data.shortDescription || '', description:data.description || '', status:data.status,
         images:(data.images || []).map((image,index)=>({...image,isPrimary:image.isPrimary || (!(data.images||[]).some(i=>i.isPrimary)&&index===0),sortOrder:index})), bulkQty:(data.bulkPricing?.quantityThresholds || []).join(', '),
         largeQty:data.largeOrderVerification?.quantityThreshold ?? '', specifications:specificationValues
@@ -102,7 +117,7 @@ export default function AdminCatalog({ initialTab = 'products' }) {
       setBusy(true); setError(''); setNotice('');
       const direct = ['STANDARD','BOTH'].includes(product.sellingMode);
       const payload = {
-        name:product.name, sku:product.sku || undefined, categoryId:product.categoryId,
+        name:product.name, slug:product.slug, seo:product.seo, sku:product.sku || undefined, categoryId:product.categoryId,
         applicationIds:product.applicationIds,
         sellingMode:product.sellingMode, listedPrice:{amount:direct ? Number(product.price) : null,currency:'INR'},
         moq:Number(product.moq), shortDescription:product.shortDescription, description:product.description, status:product.status,
@@ -264,6 +279,7 @@ export default function AdminCatalog({ initialTab = 'products' }) {
           <section className="catalog-form-section"><SectionTitle eyebrow="04" title="Customer-facing content" copy="Keep the short description concise; the long description can explain the industrial use in more detail."/><div className="catalog-form-stack">
             <Field label="Short description"><textarea rows="3" value={product.shortDescription} onChange={e=>setProduct({...product,shortDescription:e.target.value})}/></Field>
             <Field label="Description"><textarea rows="5" value={product.description} onChange={e=>setProduct({...product,description:e.target.value})}/></Field>
+            <SearchFields item={product} update={setProduct} />
           </div></section>
 
           <section className="catalog-form-section"><SectionTitle eyebrow="05" title="Product media" copy="Upload real product photos. The primary image appears on catalogue cards; the full set becomes the product gallery."/>
@@ -307,6 +323,7 @@ export default function AdminCatalog({ initialTab = 'products' }) {
             <div className="catalog-form-stack">
               <Field label="Short description"><textarea rows="3" value={application.shortDescription} onChange={e=>setApplication({...application,shortDescription:e.target.value})}/></Field>
               <Field label="Detailed description"><textarea rows="5" value={application.description} onChange={e=>setApplication({...application,description:e.target.value})}/></Field>
+              <SearchFields item={application} update={setApplication} />
             </div>
           </section>
           <section className="catalog-form-section application-image-section">
@@ -326,7 +343,7 @@ export default function AdminCatalog({ initialTab = 'products' }) {
         </form>
         <aside className="admin-list-card catalog-list application-admin-list">
           <div className="application-admin-list-head"><strong>Application groups</strong><span>{applications.length} total</span></div>
-          {applications.map((item)=><button className={`admin-list-row application-admin-row ${editingApplication===item._id?'active':''}`} key={item._id} onClick={()=>{setEditingApplication(item._id);setApplication({name:item.name,shortDescription:item.shortDescription||'',description:item.description||'',imageUrl:item.imageUrl||'',sortOrder:item.sortOrder||0,status:item.status})}}>
+          {applications.map((item)=><button className={`admin-list-row application-admin-row ${editingApplication===item._id?'active':''}`} key={item._id} onClick={()=>{setEditingApplication(item._id);setApplication({name:item.name,slug:item.slug,seo:item.seo,shortDescription:item.shortDescription||'',description:item.description||'',imageUrl:item.imageUrl||'',sortOrder:item.sortOrder||0,status:item.status})}}>
             <div className={`application-admin-thumb ${item.imageUrl?'has-image':''}`}>{item.imageUrl?<img src={item.imageUrl} alt=""/>:<span>{String(item.name||'?').slice(0,1)}</span>}</div>
             <div className="application-admin-row-copy"><strong>{item.name}</strong><span>{item.productCount || 0} linked product{item.productCount===1?'':'s'} · {item.imageUrl?'Image set':'No image'}</span></div>
             <div><span className={`catalog-status catalog-status-${String(item.status).toLowerCase()}`}>{item.status}</span></div>

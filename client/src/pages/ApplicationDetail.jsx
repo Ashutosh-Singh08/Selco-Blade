@@ -1,42 +1,86 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Button } from '../components/Button';
-import ProductCard from '../components/ProductCard';
-import Reveal from '../components/Reveal';
-import { InlineError, LoadingGrid } from '../components/AsyncState';
-import { getApplication, getProducts } from '../lib/api';
+import { InlineError } from '../components/AsyncState';
+import { ArrowRight } from '../components/Icons';
+import { applicationGuide } from '../data/industry';
+import { getApplication } from '../lib/api';
+import { usePageData } from '../lib/pageData';
+import { CatalogueResults } from './Products';
+import './catalogue.css';
 
 export default function ApplicationDetail() {
   const { slug } = useParams();
-  const [application, setApplication] = useState(null);
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  return <ApplicationLanding key={slug} slug={slug} />;
+}
+
+function ApplicationLanding({ slug }) {
+  const { application: initialApplication } = usePageData();
+  const [application, setApplication] = useState(initialApplication || null);
+  const [error, setError] = useState(null);
+  const [retry, setRetry] = useState(0);
 
   useEffect(() => {
+    if (application) return;
     let cancelled = false;
-    setLoading(true); setError('');
-    Promise.all([getApplication(slug), getProducts({ application: slug, limit: 24, sort: 'nameAsc' })])
-      .then(([appResponse, productResponse]) => {
-        if (cancelled) return;
-        setApplication(appResponse.data);
-        setProducts(productResponse.data || []);
-      })
-      .catch((requestError) => { if (!cancelled) setError(requestError.message); })
-      .finally(() => { if (!cancelled) setLoading(false); });
+    setError(null);
+    getApplication(slug)
+      .then(({ data }) => { if (!cancelled) setApplication(data); })
+      .catch((requestError) => { if (!cancelled) setError(requestError); });
     return () => { cancelled = true; };
-  }, [slug]);
+  }, [slug, application, retry]);
 
-  if (loading) return <><section className="page-hero application-detail-hero"><div className="shell"><div className="eyebrow light-eyebrow">Application</div><h1>Loading application…</h1></div></section><section className="section"><div className="shell"><LoadingGrid count={6}/></div></section></>;
-  if (error || !application) return <section className="section"><div className="shell"><InlineError title="Application could not be loaded" message={error || 'Application not found.'}/><div style={{marginTop:18}}><Button to="/applications" variant="outline">Back to applications</Button></div></div></section>;
+  if (error) {
+    const missing = error.status === 404;
+    return (
+      <section className="section catalogue-section">
+        <div className="shell">
+          <InlineError
+            title={missing ? 'Application not found' : 'We couldn’t load this application'}
+            message="Browse other applications or use the blade finder to match a blade to your material."
+            onRetry={missing ? undefined : () => setRetry((value) => value + 1)}
+          />
+          <div className="catalogue-actions">
+            <Button to="/applications" variant="outline">All applications</Button>
+            <Button to="/blade-finder">Find a blade</Button>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
-  return <>
-    <section className={`page-hero application-detail-hero ${application.imageUrl ? 'has-media' : ''}`}>
-      {application.imageUrl && <div className="application-detail-media" aria-hidden="true"><img src={application.imageUrl} alt=""/><span/></div>}
-      <div className="shell application-detail-hero-content"><div className="breadcrumbs light-breadcrumbs"><Link to="/applications">Applications</Link><span>/</span><strong>{application.name}</strong></div><div className="eyebrow light-eyebrow">Application</div><h1>{application.name}</h1><p>{application.description || application.shortDescription || 'Products linked to this cutting application.'}</p></div>
-    </section>
-    <section className="section"><div className="shell"><div className="application-detail-heading"><div><span className="eyebrow">Recommended catalogue</span><h2>Products for {application.name}</h2><p>Products can belong to multiple application groups, so the same blade may appear in other relevant industries as well.</p></div><Button to={`/products?application=${application.slug}`} variant="outline">Open filtered catalogue</Button></div>
-      {products.length ? <div className="product-grid catalogue-grid">{products.map((product,index)=><Reveal key={product._id} delay={(index%6)*50}><ProductCard product={product}/></Reveal>)}</div> : <div className="application-empty"><strong>No active products linked yet.</strong><p>Selco staff can assign this application to products from Admin → Catalogue.</p><Button to="/quote">Request a custom quote</Button></div>}
-    </div></section>
-  </>;
+  const name = application?.name || 'Cutting applications';
+
+  return (
+    <>
+      <section className={`page-hero catalogue-hero application-detail-hero ${application?.imageUrl ? 'has-media' : ''}`}>
+        {application?.imageUrl && <div className="application-detail-media" aria-hidden="true"><img src={application.imageUrl} alt="" /><span /></div>}
+        <div className="shell application-detail-hero-content">
+          <nav className="breadcrumbs light-breadcrumbs" aria-label="Breadcrumb">
+            <Link to="/applications">Applications</Link><span>/</span><strong>{name}</strong>
+          </nav>
+          <h1>{name}</h1>
+          <p>{application?.description || application?.shortDescription || 'Compare cutting blades by size, edge type and material before placing your order.'}</p>
+          <div className="catalogue-actions">
+            <Button to="/blade-finder">Find a blade</Button>
+            <Link className="text-link inverse" to="/quote">Request a quote <ArrowRight /></Link>
+          </div>
+        </div>
+      </section>
+      <section className="section catalogue-section">
+        <div className="shell">
+          {application && (
+            <div className="application-detail-heading">
+              <div>
+                <h2>Choosing your blade</h2>
+                <p>{applicationGuide(application)}</p>
+              </div>
+              <Button to={`/products?application=${encodeURIComponent(application.slug)}`} variant="outline">Filter by category</Button>
+            </div>
+          )}
+          <CatalogueResults application={slug} />
+        </div>
+      </section>
+    </>
+  );
 }
